@@ -1,5 +1,7 @@
 # Emily Reviews Donuts
 
+Finding the perfect donut. One data point at a time.
+
 A static, single-reviewer site for chocolate-frosted donuts with vanilla cream filling. Node generates complete HTML pages and copies browser assets. It runs only during development and deployment. The built website does not need a server application, API key, database, login or analytics account.
 
 ## First look
