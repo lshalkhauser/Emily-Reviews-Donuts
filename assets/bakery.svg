@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 440" preserveAspectRatio="none">
+    <defs>
+        <pattern id="paper" width="54" height="54" patternUnits="userSpaceOnUse">
+            <rect width="27" height="54" fill="#faddb6" opacity=".25"/>
+            <path d="M14 8q0 7 5 8-5 0-5 8 0-8-5-8 5-1 5-8" fill="#e9b97b" opacity=".43"/>
+            <circle cx="41" cy="43" r="2.5" fill="#f1be8d" opacity=".45"/>
+        </pattern>
+        <pattern id="panels" width="38" height="120" patternUnits="userSpaceOnUse">
+            <rect width="38" height="120" fill="#c7d9b3"/>
+            <path d="M1 0v120" stroke="#91ae89" stroke-width="2"/>
+            <path d="M4 0v120" stroke="#e9efcb" stroke-width="3"/>
+        </pattern>
+        <g id="jar" stroke="#ab8668" stroke-width="2.5">
+            <rect width="35" height="46" rx="8" fill="#fffbf1"/>
+            <rect x="2" y="-6" width="31" height="8" rx="4" fill="#ce8960"/>
+            <path d="M5 20q11-3 25 0v20H5Z" fill="#edbc76" stroke="none"/>
+            <rect x="8" y="17" width="19" height="14" rx="6" fill="#fff7eb"/>
+            <path d="M8 9v4" stroke-linecap="round" stroke="#dec7b0" stroke-width="4"/>
+        </g>
+    </defs>
+    <rect width="600" height="440" fill="url(#paper)"/>
+    <g opacity=".6">
+        <rect width="600" y="307" height="133" fill="url(#panels)"/>
+        <path d="M0 318h600" stroke="#86a07a" stroke-width="22"/>
+        <path d="M0 317h600" stroke="#b6cc9f" stroke-width="14"/>
+        <path d="M0 312h600" stroke="#f5f6da" stroke-width="4"/>
+        <g stroke="#ab7956" stroke-width="3">
+            <path d="M-4 186h98q10 5 0 11H-4M604 230H497q-9 5 0 11h107" fill="#efba81"/>
+            <path d="M66 198v24l-25-24M523 242v24l25-24" fill="#d9996b"/>
+        </g>
+        <use xlink:href="#jar" x="4" y="139"/>
+        <use xlink:href="#jar" x="51" y="139"/>
+        <use xlink:href="#jar" x="557" y="183"/>
+        <g stroke="#77966c" stroke-width="3" fill="#b3c985">
+            <path d="M525 200q-39-9-33-34 25 0 33 34M526 197q29-5 29-29-22-5-29 29M525 194q-17-29 4-51 16 18-4 51"/>
+        </g>
+        <path d="M503 193h43l-6 31q-1 5-5 5h-22q-4 0-5-6Z" fill="#f5a48d" stroke="#be7c5a" stroke-width="3"/>
+        <path d="M509 203h31" stroke="#ffdfba" stroke-width="5"/>
+    </g>
+</svg>

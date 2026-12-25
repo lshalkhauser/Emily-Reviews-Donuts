@@ -1,0 +1,59 @@
+# Emily Reviews Donuts
+
+A static, single-reviewer site for chocolate-frosted donuts with vanilla cream filling. Node generates complete HTML pages and copies browser assets. It runs only during development and deployment. The built website does not need a server application, API key, database, login or analytics account.
+
+## First look
+
+The downloadable package includes a ready-to-serve `dist/` directory. Use Node.js 22 or newer and run `npm run preview` from the project folder, then open [the main site](http://127.0.0.1:8080/). Use HTTP so that routes and map data work. Press Ctrl+C to stop the preview.
+
+For a fresh checkout or after changing content, run the following from the folder containing `package.json`.
+
+```sh
+npm ci
+npm test
+npm run build
+npm run preview
+```
+
+The build replaces `dist/`. Edit the source files outside that folder. Run the build again and refresh to see edits.
+
+## Add a review
+
+1. Check that the donut has chocolate frosting and vanilla cream inside. Use one review per shop or chain. Update an existing JSON file to revise a visit.
+2. Copy `review-template.json` into `reviews/`. Use a unique lowercase filename such as `example-bakery.json`. The filename becomes the permanent address `/reviews/example-bakery/`.
+3. Put two web-sized donut photos and an optional exterior photo into `photos/`. Use descriptive unique names, such as `example-whole.webp` and `example-cut.webp`. JPG, PNG, WebP and AVIF are supported. Avoid spaces, subfolders and special characters. Remove private photo metadata before committing.
+4. Complete every field as shown in `reviews/schulers-bakery.json`. Use the shop name consistently across chain locations. Use numeric latitude and longitude in decimal degrees, a full street address including ZIP code, a city and state, and a full web address or an empty string. The site assumes U.S. dollars and state-based geography. Set `type` to `Independent` or `Chain`.
+5. Enter the date as `YYYY-MM-DD`, the advertised donut name, and the actual price in dollars as a number. Enter the two filenames in the `photos` array, whole donut first and cross-section second. For review cards and the map popup, set `storefrontPhoto` to a separate exterior photo filename such as `example-storefront.webp`. A landscape photo works best. Cards show the storefront with the whole donut in the lower-left corner. If you omit the storefront or leave it empty, cards show the full donut photo and map popups show just the shop details and review link.
+6. Give each category a numeric score from 0 to 10 and its own comment. Price is Emily’s opinion of the value. The purchase price does not determine this score. Add Emily’s summary in `verdict`.
+7. Commit the JSON and photos to the repository’s main branch. With either deployment option below, the host rebuilds the review page, listings, rankings, map, charts and sitemap. No index or score files need hand editing. A validation failure identifies the review to fix.
+
+## Settings and scoring
+
+Edit `config.json` and rebuild. The five weights are percentages that must total 100. The overall score equals the sum of each score times its percentage, divided by 10, rounded to one decimal. All historical scores and rankings are recalculated. Equal scores share the same rank, and the next rank skips the tied places.
+
+Scores start at Skip (0), Fair (50), Good (65), Excellent (80) and Donut Perfection (90). Edit `tiers` in descending order of inclusive minimum score, ending at zero. Give each a unique name and a six-digit hex color dark enough for white text. The highest qualifying tier wins.
+
+The site uses population standard deviations, linearly interpolated quartiles and a Pearson correlation for price versus score. This correlation needs at least three observations and variation in both measures. Rolling averages use three consecutive visits. A free donut contributes to total statistics but is excluded from points per dollar.
+
+## Choose one deployment method
+
+The domain in `siteUrl` controls canonical links and the sitemap. It does not change DNS. Set it to the final HTTPS address, including the repository path if applicable. The site uses relative internal links. Upload only `dist/` to static hosting. Keep the source in Git so future edits are easy.
+
+### GitHub Pages
+
+Push the source, including `.github/workflows/pages.yml` and `package-lock.json`, to a GitHub repository. Under **Settings → Pages**, select **GitHub Actions** as the publishing source. Push to `main` or run **Build donut site** from Actions. The workflow tests, builds and publishes `dist/`. Change the branch in the workflow if needed.
+
+For a custom domain, set `emilyreviewsdonuts.com` under Pages, verify ownership and configure the DNS records indicated by the host. Enable HTTPS once the certificate is ready. See [GitHub Pages custom domains](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site).
+
+### Cloudflare Pages
+
+For Cloudflare-only hosting, remove the GitHub Pages workflow before pushing. Connect the repository to Pages with `main` as the production branch, no framework preset, Node 22, build command `npm ci && npm test && npm run build`, and output directory `dist`. For a one-off deployment, upload the built directory instead. Use the project’s **Custom domains** settings and complete [Cloudflare’s domain setup](https://developers.cloudflare.com/pages/configuration/custom-domains/). Only Git-connected deployments rebuild on commits.
+
+## Project layout
+
+- `src/build.mjs` generates HTML and copies the photos and locally served dependencies.
+- `src/model.mjs` validates the data and computes scores. `src/model.test.mjs` tests valid, invalid and small samples.
+- `src/statistics.mjs` calculates the statistics. `assets/charts.js` renders Chart.js plots with matching data tables.
+- `assets/map.js` uses Leaflet with local TopoJSON geography from Natural Earth and the U.S. Census Bureau via world-atlas and us-atlas. Pins stay at their coordinates at every zoom. Selecting overlapping pins shows a link for each shop. Real review pages also have a street map link for exact coordinates. No third-party tile requests are made.
+- `assets/bow-donut.svg` contains the supplied mascot. `src/art.mjs` holds the supporting icons, and `assets/style.css` sets the typography, colors and responsive layouts. DM Sans, Fraunces and Caprasimo are served locally. Third-party license files are copied into the built assets.
+

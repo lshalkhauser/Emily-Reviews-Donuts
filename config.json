@@ -1,0 +1,37 @@
+{
+    "siteUrl": "https://emilyreviewsdonuts.com",
+    "weights": {
+        "Presentation": 20,
+        "Price": 20,
+        "Dough": 20,
+        "Cream": 20,
+        "Frosting": 20
+    },
+    "tiers": [
+        {
+            "min": 90,
+            "name": "Donut Perfection",
+            "color": "#40614a"
+        },
+        {
+            "min": 80,
+            "name": "Excellent",
+            "color": "#557849"
+        },
+        {
+            "min": 65,
+            "name": "Good",
+            "color": "#945209"
+        },
+        {
+            "min": 50,
+            "name": "Fair",
+            "color": "#a14430"
+        },
+        {
+            "min": 0,
+            "name": "Skip",
+            "color": "#693d32"
+        }
+    ]
+}
