@@ -27,7 +27,7 @@ The build replaces `dist/`. Edit the source files outside that folder. Run the b
 4. Complete every field as shown in `reviews/schulers-bakery.json`. Use the shop name consistently across chain locations. Use numeric latitude and longitude in decimal degrees, a full street address including ZIP code, a city and state, and a full web address or an empty string. The site assumes U.S. dollars and state-based geography. Set `type` to `Independent` or `Chain`.
 5. Enter the date as `YYYY-MM-DD`, the advertised donut name, and the actual price in dollars as a number. Enter the two filenames in the `photos` array, whole donut first and cross-section second. For review cards and the map popup, set `storefrontPhoto` to a separate exterior photo filename such as `example-storefront.webp`. A landscape photo works best. Cards show the storefront with the whole donut in the lower-left corner. If you omit the storefront or leave it empty, cards show the full donut photo and map popups show just the shop details and review link.
 6. Give each category a numeric score from 0 to 10 and its own comment. Price is Emily’s opinion of the value. The purchase price does not determine this score. Add Emily’s summary in `verdict`.
-7. Commit the JSON and photos to the repository’s main branch. With either deployment option below, the host rebuilds the review page, listings, rankings, map, charts and sitemap. No index or score files need hand editing. A validation failure identifies the review to fix.
+7. Push the JSON and photos to `dev` for review. Merge into `main` when ready to publish. The build regenerates the review page, listings, rankings, map, charts and sitemap. A validation failure identifies the review to fix.
 
 ## Settings and scoring
 
@@ -40,6 +40,20 @@ The site uses population standard deviations, linearly interpolated quartiles an
 ## Choose one deployment method
 
 The domain in `siteUrl` controls canonical links and the sitemap. It does not change DNS. Set it to the final HTTPS address, including the repository path if applicable. The site uses relative internal links. Upload only `dist/` to static hosting. Keep the source in Git so future edits are easy.
+
+### Cloudflare Workers (current host)
+
+Workers Builds installs dependencies from the lockfile. In **Settings → Build**, use the repository root and set the production branch to `main`. Once `wrangler.jsonc` is on `main`, use these commands.
+
+| Setting | Command |
+| --- | --- |
+| Build | `npm test && npm run build` |
+| Deploy | `npx --yes wrangler@4.177.0 deploy` |
+| Preview | `npx --yes wrangler@4.177.0 preview` |
+
+To test locally after building, run `npx --yes wrangler@4.177.0 deploy --dry-run`. This checks the static assets without uploading them.
+
+For [branch previews](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/), enable **Preview builds** under **Branch control**. In **Domains**, configure `emilyreviewsdonuts.com` for [Production and Preview](https://developers.cloudflare.com/workers/previews/custom-domains/). This enables wildcard subdomains for previews. A successful preview build from `dev` then serves `dev.emilyreviewsdonuts.com`. Other non-production branches can also get preview URLs. Enable Cloudflare Access for previews if drafts should stay private.
 
 ### GitHub Pages
 
