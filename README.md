@@ -6,9 +6,7 @@ A static, single-reviewer site for chocolate-frosted donuts with vanilla cream f
 
 ## First look
 
-The downloadable package includes a ready-to-serve `dist/` directory. Use Node.js 22 or newer and run `npm run preview` from the project folder, then open [the main site](http://127.0.0.1:8080/). Use HTTP so that routes and map data work. Press Ctrl+C to stop the preview.
-
-For a fresh checkout or after changing content, run the following from the folder containing `package.json`.
+Use Node.js 22 or newer. From a fresh checkout, run the following in the folder containing `package.json`.
 
 ```sh
 npm ci
@@ -17,7 +15,7 @@ npm run build
 npm run preview
 ```
 
-The build replaces `dist/`. Edit the source files outside that folder. Run the build again and refresh to see edits.
+Open [the local site](http://127.0.0.1:8080/). Press Ctrl+C to stop the preview. The build replaces `dist/`. Edit the source files outside that folder. Run the build again and refresh to see edits.
 
 ## Add a review
 
@@ -37,11 +35,9 @@ Scores start at Skip (0), Fair (50), Good (65), Excellent (80) and Donut Perfect
 
 The site uses population standard deviations, linearly interpolated quartiles and a Pearson correlation for price versus score. This correlation needs at least three observations and variation in both measures. Rolling averages use three consecutive visits. A free donut contributes to total statistics but is excluded from points per dollar.
 
-## Choose one deployment method
+## Deploy with Cloudflare Workers
 
-The domain in `siteUrl` controls canonical links and the sitemap. It does not change DNS. Set it to the final HTTPS address, including the repository path if applicable. The site uses relative internal links. Upload only `dist/` to static hosting. Keep the source in Git so future edits are easy.
-
-### Cloudflare Workers (current host)
+The domain in `siteUrl` controls canonical links and the sitemap. Manage DNS in Cloudflare. Wrangler publishes only `dist/`.
 
 Workers Builds installs dependencies from the lockfile. In **Settings → Build**, use the repository root and set the production branch to `main`. Once `wrangler.jsonc` is on `main`, use these commands.
 
@@ -54,16 +50,6 @@ Workers Builds installs dependencies from the lockfile. In **Settings → Build*
 To test locally after building, run `npx --yes wrangler@4.177.0 deploy --dry-run`. This checks the static assets without uploading them.
 
 For [branch previews](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/), enable **Preview builds** under **Branch control**. In **Domains**, configure `emilyreviewsdonuts.com` for [Production and Preview](https://developers.cloudflare.com/workers/previews/custom-domains/). This enables wildcard subdomains for previews. A successful preview build from `dev` then serves `dev.emilyreviewsdonuts.com`. Other non-production branches can also get preview URLs. Enable Cloudflare Access for previews if drafts should stay private.
-
-### GitHub Pages
-
-Push the source, including `.github/workflows/pages.yml` and `package-lock.json`, to a GitHub repository. Under **Settings → Pages**, select **GitHub Actions** as the publishing source. Push to `main` or run **Build donut site** from Actions. The workflow tests, builds and publishes `dist/`. Change the branch in the workflow if needed.
-
-For a custom domain, set `emilyreviewsdonuts.com` under Pages, verify ownership and configure the DNS records indicated by the host. Enable HTTPS once the certificate is ready. See [GitHub Pages custom domains](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site).
-
-### Cloudflare Pages
-
-For Cloudflare-only hosting, remove the GitHub Pages workflow before pushing. Connect the repository to Pages with `main` as the production branch, no framework preset, Node 22, build command `npm ci && npm test && npm run build`, and output directory `dist`. For a one-off deployment, upload the built directory instead. Use the project’s **Custom domains** settings and complete [Cloudflare’s domain setup](https://developers.cloudflare.com/pages/configuration/custom-domains/). Only Git-connected deployments rebuild on commits.
 
 ## Project layout
 
