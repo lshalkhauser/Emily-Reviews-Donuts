@@ -1,4 +1,4 @@
 node_modules/
 dist/
-.sites-runtime/
+.wrangler/
 .DS_Store
