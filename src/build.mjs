@@ -119,7 +119,11 @@ for (const name of [
 const urls = [];
 function build(rows) {
     const ranked = [...rows].sort((a, b) => b.score - a.score);
-    const rank = (r) => ranked.findIndex((x) => x.score === r.score) + 1;
+    const ranks = new Map();
+    ranked.forEach(({ score }, index) => {
+        if (!ranks.has(score)) ranks.set(score, index + 1);
+    });
+    const rank = (r) => ranks.get(r.score);
     for (const r of rows)
         for (const photo of reviewPhotos(r)) {
             fs.mkdirSync("dist/photos", { recursive: true });
@@ -176,7 +180,7 @@ function build(rows) {
     <main id="main">${body}</main>
     <footer id="footer">
         <div class="wrap">
-            <small>© 2027 ${title}. All rights reserved.</small>
+            <small>© 2026 ${title}. All rights reserved.</small>
             <a href="mailto:${contactEmail}">${contactEmail}</a>
         </div>
     </footer>
@@ -203,7 +207,7 @@ function build(rows) {
     const leaders = (list, home = false) =>
         `<ol class="leaders">${list
             .map(
-                (r) => `<li><a href="${home ? "reviews/" + r.slug + "/" : link(r)}">
+                (r) => `<li data-id="${r.slug}"><a href="${home ? "reviews/" + r.slug + "/" : link(r)}">
         <b>#${rank(r)}</b><span>${esc(r.shop)}<small>${place(r)} · ${when(r)}</small></span>${score(r)}</a></li>`,
             )
             .join("")}</ol>`;
@@ -252,6 +256,12 @@ function build(rows) {
             .map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`)
             .join("")}</select>`;
     const states = [...new Set(rows.map((r) => r.state))].sort();
+    function filterData(withSort) {
+        return rows.map(({ slug, shop, donut, city, state, type, score, date, price, address, lat, lng, tier, storefrontPhoto }) => ({
+            slug, shop, donut, city, state, type, score, date,
+            ...(withSort ? { price } : { address, lat, lng, tier, storefrontPhoto }),
+        }));
+    }
     const filters = (
         sort,
     ) => `<form class="filters" role="search"><label>${icon("search")}<input type="search" aria-label="Search shops, donuts or cities" placeholder="Search shops, donuts or cities" name="query"></label>
@@ -260,7 +270,7 @@ function build(rows) {
         ${select("min", "Minimum score", { "": "All scores", ...Object.fromEntries(config.tiers.filter((t) => t.min > 0).map((t) => [t.min, t.min + " and up"])) })}
         ${sort ? select("sort", "Sort reviews", { new: "Newest first", old: "Oldest first", high: "Highest score", low: "Lowest score", price: "Lowest price", shop: "Shop A–Z" }) : ""}
         <button type="reset">Reset</button></form>
-        <p role="status" id="count"></p><script id="shops" type="application/json">${safeJson(rows.map(({ ratings, verdict, ...r }) => r))}</script>`;
+        <p role="status" id="count"></p><script id="shops" type="application/json">${safeJson(filterData(sort))}</script>`;
     const reviewTitle = intro(
         "Donut reviews",
         "Chocolate on top, vanilla in the middle. Here’s how each one stacks up.",
@@ -272,7 +282,9 @@ function build(rows) {
         "Compare Emily’s chocolate cream donut reviews by bakery, city, price and score. See photos of each donut cut open and how it ranks out of 100.",
         `<div class="wrap page">${reviewTitle}
         ${rows.length ? filters(true) + `<div class="cards" id="results">${rows.map((r) => card(r)).join("")}</div>` : empty("box", "No reviews yet", "The first stop on my donut hunt will show up here.")}
-        <section id="leaderboard"><h2>${art("trophy")}Leaderboard</h2>${rows.length ? leaders(ranked) : "<p>Rankings begin with the first review. Tied scores share a rank.</p>"}</section>
+        <section id="leaderboard"><h2>${art("trophy")}Leaderboard</h2>
+        <p class="note" hidden>Matching shops keep their overall ranks.</p>
+        ${rows.length ? leaders(ranked) : "<p>Rankings begin with the first review. Tied scores share a rank.</p>"}</section>
         </div>`,
         { scripts: rows.length ? ["filter"] : [] },
     );

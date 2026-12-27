@@ -1,11 +1,8 @@
 const line = {
     book: "M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14",
     map: "M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2z M9 3v15M15 6v15",
-    pin: "M19 10q0 4-7 12Q5 14 5 10a7 7 0 1 1 14 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
     menu: "M3 5h18M3 12h18M3 19h18",
-    chart: "M4 19v-6h3v6zM11 19V5h3v14zM18 19V9h3v10z",
     search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6",
-    heart: "M12 21 4 13C-3 5 7 0 12 7 17 0 27 5 20 13Z",
 };
 export const icon = (key) =>
     `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="${line[key]}"/></svg>`;

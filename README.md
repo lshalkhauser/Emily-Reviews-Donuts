@@ -67,6 +67,7 @@ The temporary coming-soon commit `b4c50d3` on `main` deleted the review generato
 ## Project layout
 
 - `src/build.mjs` generates HTML and copies the photos and locally served dependencies.
+- `artwork/` keeps the original awning and bakery illustrations outside the published assets.
 - `src/model.mjs` validates the data and computes scores. `src/model.test.mjs` tests valid, invalid and small samples.
 - `src/statistics.mjs` calculates the statistics. `assets/charts.js` renders Chart.js plots with matching data tables.
 - `assets/map.js` uses Leaflet with street tiles requested directly from OpenStreetMap when visitors open the map. Pins stay at their coordinates at every zoom. Selecting overlapping pins shows a link for each shop. Keep attribution visible and follow the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/). The public tile service is best effort. If traffic grows substantially, switch to a hosted tile plan or self-host.

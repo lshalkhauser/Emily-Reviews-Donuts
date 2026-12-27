@@ -44,12 +44,14 @@ test("search metadata matches the published pages and visible review", (t) => {
     assert.deepEqual(urls.sort(), paths.map((p) => home + p).sort());
     for (const path of paths) {
         const html = read(path + "index.html");
+        const ids = Array.from(html.matchAll(/\sid="([^"]+)"/g), (match) => match[1]);
+        assert.equal(new Set(ids).size, ids.length, "Duplicate id on /" + path);
         assert.doesNotMatch(html, /preview-banner/);
         assert.ok(html.includes(`rel="canonical" href="${home + path}"`));
         assert.doesNotMatch(html, /noindex/i);
         assert.equal(html.match(/<title>(.+?)<\/title>/)[1], titles[path]);
         const footer = html.match(/<footer id="footer">(.*?)<\/footer>/s)[1];
-        assert.match(footer, /© 2027 Emily Reviews Donuts/);
+        assert.match(footer, /© 2026 Emily Reviews Donuts/);
         assert.ok(footer.includes('href="mailto:emily@emilyreviewsdonuts.com"'));
         assert.doesNotMatch(footer, /<nav|<img|How scoring works/);
     }
@@ -59,7 +61,15 @@ test("search metadata matches the published pages and visible review", (t) => {
     assert.match(map, /id="map"/);
     assert.match(map, /id="shops"/);
     assert.doesNotMatch(map, /id="results"|class="card"/);
-    assert.match(read("reviews/index.html"), /class="card" data-id="flour"/);
+    const reviews = read("reviews/index.html");
+    assert.match(reviews, /class="card" data-id="flour"/);
+    assert.match(reviews, /<li data-id="flour">/);
+    const shops = (html) => JSON.parse(html.match(/<script id="shops" type="application\/json">(.*?)<\/script>/s)[1]);
+    assert.equal(shops(reviews)[0].price, sample.price);
+    assert.equal(shops(reviews)[0].lat, undefined);
+    assert.equal(shops(map)[0].lat, sample.lat);
+    assert.equal(shops(map)[0].photos, undefined);
+    assert.match(read("statistics/index.html"), /<section id="categories"><h2>Category records/);
     const html = read("reviews/flour/index.html");
     assert.match(html, /property="og:title" content="Flour &amp; Sugar.*Springfield, OH \| Emily Reviews Donuts"/);
     assert.match(html, /80<small>\/100/);

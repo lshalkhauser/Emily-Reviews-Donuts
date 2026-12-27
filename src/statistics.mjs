@@ -38,11 +38,6 @@ export function statistics(rows, { esc, money, link, safeJson }) {
         ["Average price", money(mean(ps))],
     ];
     const overviewHTML = overview.map(([k, v]) => `<div><strong>${v}</strong>${k}</div>`).join("");
-    const best = (values) =>
-        rows
-            .filter((r, i) => values[i] === Math.max(...values))
-            .map(shop)
-            .join(", ");
     const cat = categories.map((c) => rows.map((r) => r.ratings[c].score));
     const compare = (key) =>
         table(
@@ -80,7 +75,7 @@ export function statistics(rows, { esc, money, link, safeJson }) {
         id,
         title,
         summary = "",
-    ) => `<section class="plot"><h3>${title}</h3>${summary ? `<p>${summary}</p>` : ""}<div><canvas aria-label="${title}" role="img" id="${id}"></canvas></div>
+    ) => `<section class="plot"><h3>${title}</h3>${summary ? `<p>${summary}</p>` : ""}<div><canvas aria-label="${title}" role="img" id="chart-${id}"></canvas></div>
     <details><summary>View chart data</summary>${table(
         id === "price"
             ? ["Shop", "Price", "Score"]
@@ -97,6 +92,7 @@ export function statistics(rows, { esc, money, link, safeJson }) {
         ]),
     )}</details></section>`;
     const value = rows.filter((r) => r.price > 0).sort((a, b) => b.score / b.price - a.score / a.price);
+    const priceCorrelation = correlation(ps, xs);
     return `<div class="overview">${overviewHTML}</div>
     <nav class="jump" aria-label="Statistics sections">${["Scores", "Categories", "Value", "Trends", "Locations"].map((name) => `<a href="#${name.toLowerCase()}">${name}</a>`).join("")}</nav>
     <section id="scores"><h2>Scores &amp; prices</h2>
@@ -114,7 +110,9 @@ export function statistics(rows, { esc, money, link, safeJson }) {
         ["Category", "Mean", "Std. dev.", "Best", "Top shops"],
         ["Overall", ...categories].map((name, i) => {
             const series = i ? cat[i - 1] : xs;
-            return [name, fmt(mean(series)), fmt(deviation(series)), Math.max(...series), best(series)];
+            const best = Math.max(...series);
+            const shops = rows.filter((r, j) => series[j] === best).map(shop).join(", ");
+            return [name, fmt(mean(series)), fmt(deviation(series)), best, shops];
         }),
     )}</section>
     <section id="value"><h2>Value for money</h2><p>Points per dollar uses the purchase price. The Price rating reflects how good a deal it felt like.</p>
@@ -133,7 +131,7 @@ export function statistics(rows, { esc, money, link, safeJson }) {
             : "<p>No paid purchases yet.</p>"
     }
     ${value.length < rows.length ? "<p>Free donuts are excluded from points per dollar.</p>" : ""}
-    ${chart("price", "Price vs. score", "Pearson correlation of price and score is " + (correlation(ps, xs) == null ? "unavailable for this sample." : fmt(correlation(ps, xs)) + "."))}</section>
+    ${chart("price", "Price vs. score", "Pearson correlation of price and score is " + (priceCorrelation == null ? "unavailable for this sample." : fmt(priceCorrelation) + "."))}</section>
     <section id="trends"><h2>Over time</h2><div class="plots">${chart("trend", "Score by visit", rows.length < 3 ? "The rolling average starts after three reviews." : "The dashed line averages the last three reviews.")}${chart("frequency", "Reviews per month")}</div></section>
     <section id="locations"><h2>Chains &amp; independent bakeries</h2>${compare((r) => r.type)}<h2>By state</h2>${compare((r) => r.state)}<h2>By city</h2>${compare((r) => r.city + ", " + r.state)}</section>
     <script id="data" type="application/json">${safeJson(charts)}</script>`;

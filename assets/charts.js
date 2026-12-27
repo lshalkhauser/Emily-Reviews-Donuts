@@ -24,7 +24,7 @@ for (const [id, series] of Object.entries(charts)) {
             borderDash: [6, 4],
             pointRadius: 2,
         });
-    new Chart(document.getElementById(id), {
+    new Chart(document.getElementById("chart-" + id), {
         type: scatter ? "scatter" : line ? "line" : "bar",
         data: { labels: series.labels, datasets },
         options: {
