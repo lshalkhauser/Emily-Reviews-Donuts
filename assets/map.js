@@ -1,73 +1,22 @@
-const assetUrl = document.currentScript.src;
-const map = L.map("map", { minZoom: 2, maxZoom: 16, scrollWheelZoom: true, preferCanvas: true }).setView(
-    [39, -96],
-    4,
-);
-map.attributionControl.addAttribution("Natural Earth · U.S. Census Bureau");
-map.createPane("land");
-map.getPane("land").style.zIndex = 220;
-const labels = L.layerGroup();
-async function geography() {
-    const [world, us] = await Promise.all(
-        ["world", "states"].map((name) =>
-            fetch(new URL(name + ".json", assetUrl)).then((response) => response.json()),
-        ),
-    );
-    const style = { color: "#adb9a2", fillColor: "#fcf5df", fillOpacity: 1, weight: 1 };
-    L.geoJSON(topojson.feature(world, world.objects.countries), {
-        filter: (f) => Number(f.id) !== 840,
-        pane: "land",
-        style,
-        interactive: false,
-    }).addTo(map);
-    L.geoJSON(topojson.feature(us, us.objects.states), {
-        pane: "land",
-        style,
-        interactive: false,
-        onEachFeature: (feature, layer) => {
-            const name = feature.properties.name;
-            if (name.length > 14) return;
-
-            const label = document.createElement("span");
-            label.textContent = name;
-            L.marker(layer.getBounds().getCenter(), {
-                interactive: false,
-                keyboard: false,
-                icon: L.divIcon({ className: "state-label", html: label, iconSize: [110, 20] }),
-                zIndexOffset: -500,
-            }).addTo(labels);
-        },
-    }).addTo(map);
-    const counties = L.geoJSON(
-        topojson.mesh(us, us.objects.counties, (a, b) => a !== b),
-        {
-            pane: "land",
-            style: { color: "#b7ad99", weight: 0.85, dashArray: "5 4", opacity: 0.75 },
-            interactive: false,
-        },
-    );
-    function showLabels() {
-        if (map.getZoom() >= 7) counties.addTo(map);
-        else counties.remove();
-        if (map.getZoom() >= 6 && map.getZoom() < 9) labels.addTo(map);
-        else labels.remove();
-    }
-    showLabels();
-    map.on("zoomend", showLabels);
-}
-geography().catch(() =>
-    document
-        .querySelector(".legend")
-        .insertAdjacentHTML(
-            "beforebegin",
-            "<p>Map boundaries could not load. The shop list is available below.</p>",
-        ),
-);
+const map = L.map("map", { maxZoom: 19, worldCopyJump: true, zoomControl: false }).setView([39, -96], 4);
+L.control.zoom({ position: "bottomleft" }).addTo(map);
+const streets = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+});
+const mapWarning = document.getElementById("map-warning");
+const failedTiles = new Set();
+streets.on("tileerror", ({ tile }) => {
+    failedTiles.add(tile);
+    mapWarning.hidden = false;
+});
+streets.on("tileunload", ({ tile }) => {
+    if (failedTiles.delete(tile)) mapWarning.hidden = failedTiles.size === 0;
+});
 
 // Each shop stays at its original coordinates, even at the widest zoom.
 const pins = L.featureGroup().addTo(map);
 const focusShop = new URLSearchParams(location.search).get("shop");
-let initial = true;
 const diameter = 40;
 
 function point(pin) {
@@ -117,8 +66,12 @@ function reviewPopup(selected) {
     return content;
 }
 
-// Hide only city captions that would cover another pin or caption.
+// Street tiles already label cities at closer zoom levels.
 function refreshLabels() {
+    if (map.getZoom() >= 10) {
+        pins.eachLayer((pin) => pin.closeTooltip());
+        return;
+    }
     const positions = pins.getLayers().map((pin) => ({ pin, pos: point(pin) }));
     for (const { pin, pos } of positions) {
         const crowded = positions.some((other) =>
@@ -129,34 +82,43 @@ function refreshLabels() {
     }
 }
 map.on("zoomend", refreshLabels);
+function frameShops() {
+    const bounds = pins.getBounds();
+    if (!bounds.isValid()) return;
+    // Leave space for the score circles, captions and bottom-left zoom controls.
+    map.fitBounds(bounds, {
+        padding: [72, 72],
+        maxZoom: bounds.getNorthEast().equals(bounds.getSouthWest()) ? 8 : 18,
+        animate: false,
+    });
+}
+map.on("resize", frameShops);
 window.plotShops = (rows) => {
     map.closePopup();
     pins.clearLayers();
-    let target;
     for (const r of rows) {
         const bubble = document.createElement("span");
         bubble.textContent = r.score;
         bubble.style.backgroundColor = r.tier.color;
         const title = r.shop + " · " + r.score + "/100";
+        // Highlight a linked shop without panning away from the other shops.
+        const linked = r.slug === focusShop;
         const pin = L.marker([r.lat, r.lng], {
-            icon: L.divIcon({ html: bubble, className: "marker", iconSize: [diameter, diameter] }),
+            icon: L.divIcon({ html: bubble, className: linked ? "marker linked" : "marker", iconSize: [diameter, diameter] }),
+            zIndexOffset: linked ? 1000 : 0,
             title,
             riseOnHover: true,
             review: r,
         });
-        pin.bindPopup(reviewPopup, { offset: [0, -18], maxWidth: 230 });
+        pin.bindPopup(reviewPopup, { offset: [0, -18], maxWidth: 230, autoPanPadding: [10, 24] });
         const caption = document.createElement("span");
         caption.textContent = r.city;
         pin.bindTooltip(caption, { direction: "bottom", offset: [0, 19], permanent: true });
         pin.addTo(pins);
         pin.getElement().setAttribute("aria-label", title);
-        if (r.slug === focusShop) target = pin;
     }
-    if (rows.length) map.fitBounds(pins.getBounds(), { padding: [55, 65], maxZoom: 8, animate: false });
-    if (initial && target) {
-        map.setView(target.getLatLng(), 10, { animate: false });
-        target.openPopup();
-    }
+    frameShops();
+    // Request tiles only after the initial shop or search bounds are known.
+    if (!map.hasLayer(streets)) streets.addTo(map);
     refreshLabels();
-    initial = false;
 };

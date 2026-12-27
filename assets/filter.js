@@ -1,7 +1,7 @@
 const list = JSON.parse(document.getElementById("shops").textContent);
 const form = document.querySelector(".filters");
 const results = document.querySelector("#results");
-const cards = new Map([...results.children].map((node) => [node.dataset.id, node]));
+const cards = results && new Map([...results.children].map((node) => [node.dataset.id, node]));
 const sorts = {
     new: (a, b) => b.date.localeCompare(a.date),
     old: (a, b) => a.date.localeCompare(b.date),
@@ -12,19 +12,20 @@ const sorts = {
 };
 function filterReviews() {
     const { query, type, state, min, sort } = Object.fromEntries(new FormData(form));
-    const visible = list
-        .filter(
-            (r) =>
-                (!type || r.type === type) &&
-                (!state || r.state === state) &&
-                r.score >= Number(min) &&
-                [r.shop, r.donut, r.city, r.state]
-                    .join(" ")
-                    .toLowerCase()
-                    .includes(query.trim().toLowerCase()),
-        )
-        .sort(sorts[sort || "new"]);
-    results.replaceChildren(...visible.map((r) => cards.get(r.slug)));
+    const visible = list.filter(
+        (r) =>
+            (!type || r.type === type) &&
+            (!state || r.state === state) &&
+            r.score >= Number(min) &&
+            [r.shop, r.donut, r.city, r.state]
+                .join(" ")
+                .toLowerCase()
+                .includes(query.trim().toLowerCase()),
+    );
+    if (results) {
+        visible.sort(sorts[sort || "new"]);
+        results.replaceChildren(...visible.map((r) => cards.get(r.slug)));
+    }
     document.getElementById("count").textContent = visible.length
         ? visible.length + (visible.length === 1 ? " review" : " reviews")
         : "No matches. Try a different search or reset the filters.";

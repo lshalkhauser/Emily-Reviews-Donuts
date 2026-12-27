@@ -51,6 +51,11 @@ test("search metadata matches the published pages and visible review", (t) => {
     }
     const schema = (html) => JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
     assert.equal(schema(read("index.html")).url, home);
+    const map = read("map/index.html");
+    assert.match(map, /id="map"/);
+    assert.match(map, /id="shops"/);
+    assert.doesNotMatch(map, /id="results"|class="card"/);
+    assert.match(read("reviews/index.html"), /class="card" data-id="flour"/);
     const html = read("reviews/flour/index.html");
     assert.match(html, /property="og:title" content="Flour &amp; Sugar.*Springfield, OH \| Emily Reviews Donuts"/);
     assert.match(html, /80<small>\/100/);

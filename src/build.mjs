@@ -97,9 +97,6 @@ const copy = (src, out) => fs.copyFileSync(src, "dist/assets/" + out);
 const vendor = {
     "leaflet/dist/leaflet.css": "leaflet.css",
     "leaflet/dist/leaflet.js": "leaflet.js",
-    "topojson-client/dist/topojson-client.min.js": "topo.js",
-    "world-atlas/countries-50m.json": "world.json",
-    "us-atlas/counties-10m.json": "states.json",
     "chart.js/dist/chart.umd.min.js": "chart.js",
     "@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2": "sans.woff2",
     "@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2": "title.woff2",
@@ -108,11 +105,8 @@ const vendor = {
 for (const [source, dest] of Object.entries(vendor)) copy("node_modules/" + source, dest);
 for (const name of [
     "leaflet",
-    "us-atlas",
-    "world-atlas",
     "chart.js",
     "@kurkle/color",
-    "topojson-client",
     "@fontsource-variable/dm-sans",
     "@fontsource-variable/fraunces",
     "@fontsource/caprasimo",
@@ -286,14 +280,14 @@ function build(rows) {
         ${
             rows.length
                 ? filters(false) +
-                  `<div id="map" aria-label="Map of reviewed shops"></div>
+                  `<div id="map" aria-label="Map of reviewed shops"><noscript>Enable JavaScript to use the map or <a href="../reviews/">browse the reviews</a>.</noscript></div>
+        <p id="map-warning" role="status" hidden>Some map details couldn’t load. Select a score or <a href="../reviews/">browse the reviews</a>.</p>
         <div class="legend">${config.tiers.map((t, i) => `<span><i style="background:${t.color}"></i>${t.min}+ ${esc(t.name)}</span>`).join("")}</div>
-        <p class="note">Select a score to see the shop and open its review. If pins overlap, you can choose any of those shops.</p>
-        <div class="cards" id="results">${rows.map((r) => card(r)).join("")}</div>`
+        <p class="note">Select a score to see the shop and open its review. If pins overlap, you can choose any of those shops.</p>`
                 : empty("pin", "No stops yet", "Each reviewed shop will get a pin with its score.")
         }
         </div>`,
-        { scripts: rows.length ? ["leaflet", "topo", "map", "filter"] : [] },
+        { scripts: rows.length ? ["leaflet", "map", "filter"] : [] },
     );
     page(
         "statistics/",

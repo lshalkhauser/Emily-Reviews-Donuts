@@ -69,6 +69,6 @@ The temporary coming-soon commit `b4c50d3` on `main` deleted the review generato
 - `src/build.mjs` generates HTML and copies the photos and locally served dependencies.
 - `src/model.mjs` validates the data and computes scores. `src/model.test.mjs` tests valid, invalid and small samples.
 - `src/statistics.mjs` calculates the statistics. `assets/charts.js` renders Chart.js plots with matching data tables.
-- `assets/map.js` uses Leaflet with local TopoJSON geography from Natural Earth and the U.S. Census Bureau via world-atlas and us-atlas. Pins stay at their coordinates at every zoom. Selecting overlapping pins shows a link for each shop. Real review pages also have a street map link for exact coordinates. No third-party tile requests are made.
+- `assets/map.js` uses Leaflet with street tiles requested directly from OpenStreetMap when visitors open the map. Pins stay at their coordinates at every zoom. Selecting overlapping pins shows a link for each shop. Keep attribution visible and follow the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/). The public tile service is best effort. If traffic grows substantially, switch to a hosted tile plan or self-host.
 - `assets/bow-donut.svg` contains the supplied mascot. `src/art.mjs` holds the supporting icons, and `assets/style.css` sets the typography, colors and responsive layouts. DM Sans, Fraunces and Caprasimo are served locally. Third-party license files are copied into the built assets.
 

@@ -132,7 +132,13 @@ figcaption {
 .skip:focus {
     top: 0;
 }
+html:has(.preview-banner) {
+    scroll-padding-top: calc(1.5rem + 16px);
+}
 .preview-banner {
+    position: sticky;
+    top: 0;
+    z-index: 6;
     background: #b91c2c;
     color: white;
     padding: 8px 16px;
@@ -753,8 +759,8 @@ figcaption {
     text-align: center;
 }
 #map {
-    height: clamp(370px, 57vh, 610px);
-    background: #c8e2e3;
+    height: clamp(410px, 66svh, 720px);
+    background: #eee9de;
     border-radius: 18px;
     border: 1px solid #aeb6a2;
     font:
@@ -765,7 +771,11 @@ figcaption {
 #map a {
     color: #345238;
 }
+#map .leaflet-control-attribution {
+    font-size: 11px;
+}
 #map .leaflet-popup-content {
+    max-width: calc(100vw - 104px);
     font:
         1rem "DM Sans",
         sans-serif;
@@ -792,12 +802,8 @@ figcaption {
     height: 100%;
     box-shadow: 0 2px 6px #41230840;
 }
-.state-label {
-    font-weight: 650;
-    color: #837a65;
-    text-align: center;
-    font-size: 0.83rem;
-    pointer-events: none;
+.marker.linked span {
+    outline: 4px solid var(--ink);
 }
 .legend {
     gap: 10px 22px;
