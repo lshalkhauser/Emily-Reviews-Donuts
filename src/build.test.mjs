@@ -23,7 +23,10 @@ test("search metadata matches the published pages and visible review", (t) => {
     };
     fs.writeFileSync(join(cwd, "reviews/flour.json"), JSON.stringify(sample));
     for (const name of sample.photos) fs.writeFileSync(join(cwd, "photos", name), "sample");
-    execFileSync(process.execPath, [resolve("src/build.mjs")], { cwd });
+    const build = (branch) => execFileSync(process.execPath, [resolve("src/build.mjs")], {
+        cwd, env: { ...process.env, WORKERS_CI_BRANCH: branch },
+    });
+    build("main");
 
     const read = (path) => fs.readFileSync(join(cwd, "dist", path), "utf8");
     assert.match(read("robots.txt"), /User-agent: \*\nAllow: \/\n/);
@@ -41,6 +44,7 @@ test("search metadata matches the published pages and visible review", (t) => {
     assert.deepEqual(urls.sort(), paths.map((p) => home + p).sort());
     for (const path of paths) {
         const html = read(path + "index.html");
+        assert.doesNotMatch(html, /preview-banner/);
         assert.ok(html.includes(`rel="canonical" href="${home + path}"`));
         assert.doesNotMatch(html, /noindex/i);
         assert.equal(html.match(/<title>(.+?)<\/title>/)[1], titles[path]);
@@ -61,4 +65,10 @@ test("search metadata matches the published pages and visible review", (t) => {
     assert.deepEqual(product.review.reviewRating, {
         "@type": "Rating", ratingValue: 80, worstRating: 0, bestRating: 100,
     });
+    build("dev");
+    for (const path of paths) {
+        assert.match(read(path + "index.html"), /<div class="preview-banner">You’re viewing the development preview<\/div>\s*<header>/);
+    }
+    build("feature");
+    assert.doesNotMatch(read("index.html"), /preview-banner/);
 });

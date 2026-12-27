@@ -17,6 +17,8 @@ npm run preview
 
 Open [the local site](http://127.0.0.1:8080/). Press Ctrl+C to stop the preview. The build replaces `dist/`. Edit the source files outside that folder. Run the build again and refresh to see edits.
 
+The red preview banner appears only in builds from `dev`. Cloudflare supplies `WORKERS_CI_BRANCH`. Local builds use the current Git branch when that variable is unset. Rebuild after switching branches to refresh the banner.
+
 ## Add a review
 
 1. Check that the donut has chocolate frosting and vanilla cream inside. Use one review per shop or chain. Update an existing JSON file to revise a visit.

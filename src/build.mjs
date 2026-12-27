@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { spawnSync } from "node:child_process";
 import { dirname } from "node:path";
 import { categories, upgradeCategoryNames, validateConfig, validateReview, calculate, mean, sum } from "./model.mjs";
 import { icon, art, doodles } from "./art.mjs";
@@ -26,6 +27,12 @@ const when = (r, month) => `<time datetime="${r.date}">${formatDate(r, month)}</
 const location = (r) => r.city + ", " + r.state;
 const place = (r) => esc(location(r));
 const title = "Emily Reviews Donuts";
+// Workers Builds supplies the branch even in a detached checkout.
+const branch = process.env.WORKERS_CI_BRANCH ??
+    spawnSync("git", ["branch", "--show-current"], { encoding: "utf8" }).stdout?.trim();
+const previewBanner = branch === "dev"
+    ? '<div class="preview-banner">You’re viewing the development preview</div>'
+    : "";
 const homeUrl = config.siteUrl.replace(/\/$/, "") + "/";
 const author = { "@type": "Person", name: "Emily", url: homeUrl + "about/" };
 function donutReview(r, canonical) {
@@ -166,6 +173,7 @@ function build(rows) {
     ${["site", ...scripts].map((f) => `<script defer src="${a}${f}.js"></script>`).join("")}
 </head><body>
     <a class="skip" href="#main">Skip to content</a>
+    ${previewBanner}
     <header><div class="wrap mast">${brand}
         <button aria-controls="nav" aria-expanded="false" aria-label="Menu" id="menu">${icon("menu")}</button>
         <nav id="nav" aria-label="Main">${nav}</nav>
