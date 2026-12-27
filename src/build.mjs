@@ -15,20 +15,47 @@ const esc = (value) =>
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;");
 const money = (n) => "$" + n.toFixed(2);
-const when = (r, month = "short") =>
-    `<time datetime="${r.date}">${new Date(r.date).toLocaleDateString("en-US", {
+const formatDate = (r, month = "short") =>
+    new Date(r.date).toLocaleDateString("en-US", {
         timeZone: "UTC",
         month,
         day: "numeric",
         year: "numeric",
-    })}</time>`;
-const place = (r) => esc(r.city + ", " + r.state);
+    });
+const when = (r, month) => `<time datetime="${r.date}">${formatDate(r, month)}</time>`;
+const location = (r) => r.city + ", " + r.state;
+const place = (r) => esc(location(r));
 const title = "Emily Reviews Donuts";
+const homeUrl = config.siteUrl.replace(/\/$/, "") + "/";
+const author = { "@type": "Person", name: "Emily", url: homeUrl + "about/" };
+function donutReview(r, canonical) {
+    return {
+        "@type": "Product",
+        name: r.donut,
+        brand: { "@type": "Brand", name: r.shop },
+        image: r.photos.map((photo) => homeUrl + "photos/" + photo),
+        review: {
+            "@type": "Review",
+            url: canonical,
+            author,
+            dateCreated: r.date,
+            contentLocation: {
+                "@type": "Bakery",
+                name: r.shop,
+                address: r.address || location(r),
+                ...(r.website && { url: r.website }),
+            },
+            reviewBody: r.verdict,
+            reviewRating: { "@type": "Rating", ratingValue: r.score, worstRating: 0, bestRating: 100 },
+        },
+    };
+}
 const wink = `<svg class="wink" aria-hidden="true" viewBox="0 15 1200 1140" focusable="false">
         <ellipse cx="792" cy="806" rx="68" ry="85" fill="#f4c393"/>
         <path d="M720 819 Q784 737 863 810" fill="none" stroke="#402a22" stroke-width="43" stroke-linecap="round"/>
     </svg>`;
 const pages = { home: "Home", reviews: "Reviews", map: "Map", statistics: "Statistics", about: "About" };
+const tabTitles = { home: title, reviews: "Donut Reviews", map: "Donut Map", statistics: "Donut Stats", about: "About" };
 const safeJson = (obj) => JSON.stringify(obj).replaceAll("<", "\\u003c");
 const reviewPhotos = (r) => r.storefrontPhoto ? [...r.photos, r.storefrontPhoto] : r.photos;
 function load() {
@@ -96,13 +123,18 @@ function build(rows) {
             fs.mkdirSync("dist/photos", { recursive: true });
             fs.copyFileSync("photos/" + photo, "dist/photos/" + photo);
         }
-    function page(route, tab, heading, description, body, scripts = []) {
+    function page(route, tab, heading, description, body, { scripts = [], review } = {}) {
         const root = "../".repeat(route.split("/").filter(Boolean).length) || "./";
         const a = root + "assets/";
         const path = "dist/" + route + "index.html";
-        const canonical = config.siteUrl.replace(/\/$/, "") + "/" + route;
+        const canonical = homeUrl + route;
         urls.push(canonical);
-        const label = (heading ? esc(heading) + " | " : "") + title;
+        const tabTitle = review?.shop ?? tabTitles[tab];
+        const shareTitle = heading ? heading + " | " + title : title;
+        const schema = review ? donutReview(review, canonical)
+            : tab === "home" ? { "@type": "WebSite", name: title, url: homeUrl, author }
+            : null;
+        const photo = review ?? (tab === "home" ? rows[0] : null);
         const brand = `<a class="brand" href="${root}"><span class="brand-mascot" aria-hidden="true">
             <img src="${a}bow-donut.svg" width="400" height="380" alt="">
             ${wink}
@@ -119,9 +151,14 @@ function build(rows) {
             `<!doctype html>
 <html lang="en"><head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>${title}</title><meta name="description" content="${esc(description)}">
+    <title>${esc(tabTitle)}</title><meta name="description" content="${esc(description)}">
     <link rel="canonical" href="${esc(canonical)}">
-    <meta property="og:title" content="${label}"><meta property="og:description" content="${esc(description)}">
+    <meta property="og:url" content="${esc(canonical)}"><meta property="og:site_name" content="${title}">
+    <meta property="og:type" content="${review ? "article" : "website"}">
+    <meta property="og:title" content="${esc(shareTitle)}"><meta property="og:description" content="${esc(description)}">
+    ${photo ? `<meta property="og:image" content="${esc(homeUrl)}photos/${photo.photos[0]}">
+    <meta property="og:image:alt" content="${esc(photo.donut + " from " + photo.shop)}">` : ""}
+    ${schema ? `<script type="application/ld+json">${safeJson({ "@context": "https://schema.org", ...schema })}</script>` : ""}
     <link rel="icon" href="${a}bow-donut.svg"><meta name="theme-color" content="#fff8e9">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="${a}title.woff2">
     ${scripts.includes("map") ? `<link rel="stylesheet" href="${a}leaflet.css">` : ""}
@@ -176,7 +213,7 @@ function build(rows) {
         "",
         "home",
         "",
-        "Finding the perfect donut. One data point at a time. Follow Emily’s search for the perfect Chocolate Frosted Vanilla Cream donut.",
+        "Follow Emily’s search for the perfect chocolate-frosted donut with vanilla cream. See bakery photos, prices and scores for dough, cream and frosting.",
         `
     <section class="wrap hero">
         <div><h1>Finding the perfect donut.<br><em>One data point at a time.<svg viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 17Q132-10 385 7Q410 11 386 14Q156 4 5 20Z"/></svg></em></h1>
@@ -223,19 +260,19 @@ function build(rows) {
     page(
         "reviews/",
         "reviews",
-        "Reviews",
-        "Browse donut reviews and see the leaderboard.",
+        "Donut Reviews and Rankings",
+        "Compare Emily’s chocolate cream donut reviews by bakery, city, price and score. See photos of each donut cut open and how it ranks out of 100.",
         `<div class="wrap page">${reviewTitle}
         ${rows.length ? filters(true) + `<div class="cards" id="results">${rows.map((r) => card(r)).join("")}</div>` : empty("box", "No reviews yet", "The first stop on my donut hunt will show up here.")}
         <section id="leaderboard"><h2>${art("trophy")}Leaderboard</h2>${rows.length ? leaders(ranked) : "<p>Rankings begin with the first review. Tied scores share a rank.</p>"}</section>
         </div>`,
-        rows.length ? ["filter"] : [],
+        { scripts: rows.length ? ["filter"] : [] },
     );
     page(
         "map/",
         "map",
-        "Donut map",
-        "Explore reviewed bakeries by location and score.",
+        "Donut Shop Map",
+        "Find bakeries Emily has visited on the map. Select a shop to see its chocolate cream donut, price, score and full review.",
         `<div class="wrap page">
         ${intro("Donut map", "Every stop on my hunt for the perfect donut.")}
         ${
@@ -248,18 +285,18 @@ function build(rows) {
                 : empty("pin", "No stops yet", "Each reviewed shop will get a pin with its score.")
         }
         </div>`,
-        rows.length ? ["leaflet", "topo", "map", "filter"] : [],
+        { scripts: rows.length ? ["leaflet", "topo", "map", "filter"] : [] },
     );
     page(
         "statistics/",
         "statistics",
-        "Statistics",
+        "Donut Prices and Score Statistics",
         "Explore donut scores, prices, category records and trends.",
         `<div class="wrap page">
         ${intro("Donut statistics", "Every score, every dollar, every bite.")}
         ${rows.length ? statistics(rows, { esc, money, link, safeJson }) : empty("star", "Waiting for the first score", "The first review starts the tally. Charts and comparisons will grow with each visit.")}
         </div>`,
-        rows.length ? ["chart", "charts"] : [],
+        { scripts: rows.length ? ["chart", "charts"] : [] },
     );
     const criteria = {
         Presentation: "How tempting does it look when I open the box?",
@@ -271,7 +308,7 @@ function build(rows) {
     page(
         "about/",
         "about",
-        "About",
+        "About Emily and How She Scores Donuts",
         "Meet Emily and learn which donuts qualify and how they’re scored.",
         `<article class="wrap page narrow">
         <img class="mini" src="../assets/bow-donut.svg" alt=""><h1>Hi, I’m Emily!</h1>
@@ -290,20 +327,20 @@ function build(rows) {
         page(
             "reviews/" + r.slug + "/",
             "reviews",
-            r.shop + " · " + r.donut,
-            r.verdict,
+            `${r.shop} Donut Review in ${location(r)}`,
+            `Emily rated the ${r.donut} from ${r.shop} in ${location(r)} ${r.score}/100. She paid ${money(r.price)} on ${formatDate(r, "long")}. See photos and tasting notes.`,
             `<article class="wrap page">
         <a href="../">All reviews</a><div class="detail"><div>
         <h1>${esc(r.shop)}</h1>
         <p class="review-place">${r.address ? esc(r.address) : place(r)}</p>
-        <p class="review-date">Reviewed by Emily on ${when(r, "long")}</p>
+        <p class="review-date">Reviewed by <a rel="author" href="../../about/">Emily</a> on ${when(r, "long")}</p>
         <h2>${esc(r.donut)} · ${money(r.price)}</h2>
         <div class="result">${score(r)} <strong>${esc(r.tier.name)}</strong> · Rank #${rank(r)}</div>
         <h3>My verdict</h3><p>${esc(r.verdict)}</p>
         <div class="actions"><a href="../../map/?shop=${r.slug}">View on map</a><a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(r.address || r.lat + "," + r.lng)}">Street map</a>${r.website ? `<a href="${esc(r.website)}">Shop website</a>` : ""}</div>
         </div><div class="photos">
-            ${figure(r.photos[1], "Inside", r.donut + " cut in half")}
-            ${figure(r.photos[0], "Whole donut", r.donut)}
+            ${figure(r.photos[1], "Inside", r.donut + " from " + r.shop + " cut open to show the vanilla cream")}
+            ${figure(r.photos[0], "Whole donut", r.donut + " from " + r.shop)}
             ${r.storefrontPhoto ? figure(r.storefrontPhoto, "Storefront", "Storefront of " + r.shop) : ""}
         </div></div>
         <h2>Score breakdown</h2>${categories
@@ -314,10 +351,12 @@ function build(rows) {
         <p>${esc(r.ratings[c].comment)}</p></section>`,
             )
             .join("")}<a href="../../about/#scoring">How scoring works</a></article>`,
+            { review: r },
         );
     console.log("Reviews published in this build: " + rows.length);
 }
 build(load());
+fs.writeFileSync("dist/robots.txt", `User-agent: *\nAllow: /\nSitemap: ${homeUrl}sitemap.xml\n`);
 fs.writeFileSync(
     "dist/sitemap.xml",
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => "<url><loc>" + esc(u) + "</loc></url>").join("")}</urlset>`,

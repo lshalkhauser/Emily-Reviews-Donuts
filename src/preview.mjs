@@ -12,6 +12,8 @@ const mime = {
     ".jpeg": "image/jpeg",
     ".avif": "image/avif",
     ".json": "application/json",
+    ".xml": "application/xml; charset=utf-8",
+    ".txt": "text/plain; charset=utf-8",
     ".woff2": "font/woff2",
 };
 const base = resolve("dist");
