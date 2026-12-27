@@ -73,8 +73,7 @@ h2,
 h3,
 .brand,
 .metrics strong,
-.overview strong,
-footer span {
+.overview strong {
     font-family: var(--serif);
     font-weight: 830;
     font-variation-settings:
@@ -462,20 +461,29 @@ h2 .art {
     font-size: 0.98rem;
 }
 footer {
-    background: #f9edd9;
-    border-top: 1px solid var(--stroke);
+    background: #40271f;
+    color: var(--paper);
+    font-size: 0.96rem;
 }
 footer .wrap {
-    gap: 24px;
-    flex-wrap: wrap;
-    padding: 32px 0;
-}
-footer span {
-    margin-right: auto;
-    font-size: 1.22rem;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 20px;
 }
 footer a {
-    font-size: 0.96rem;
+    color: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    padding-block: 6px;
+}
+footer a:hover,
+footer a:focus-visible {
+    color: #ffd391;
+    outline-color: currentColor;
+}
+footer small {
+    color: #ead7c8;
+    text-wrap: balance;
 }
 .page {
     padding-block: 54px 90px;
@@ -1092,10 +1100,10 @@ details th {
         padding: 16px;
     }
     footer .wrap {
-        gap: 14px 22px;
-    }
-    footer span {
-        width: 100%;
+        flex-direction: column-reverse;
+        text-align: center;
+        gap: 4px;
+        font-size: 0.9rem;
     }
     .mini {
         width: 92px;

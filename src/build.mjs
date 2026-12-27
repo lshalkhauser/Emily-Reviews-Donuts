@@ -27,6 +27,7 @@ const when = (r, month) => `<time datetime="${r.date}">${formatDate(r, month)}</
 const location = (r) => r.city + ", " + r.state;
 const place = (r) => esc(location(r));
 const title = "Emily Reviews Donuts";
+const contactEmail = "emily@emilyreviewsdonuts.com";
 // Workers Builds supplies the branch even in a detached checkout.
 const branch = process.env.WORKERS_CI_BRANCH ??
     spawnSync("git", ["branch", "--show-current"], { encoding: "utf8" }).stdout?.trim();
@@ -173,7 +174,12 @@ function build(rows) {
         <nav id="nav" aria-label="Main">${nav}</nav>
     </div></header>
     <main id="main">${body}</main>
-    <footer><div class="wrap"><span>${title}</span><a href="${root}about/#scoring">How scoring works</a></div></footer>
+    <footer id="footer">
+        <div class="wrap">
+            <small>© 2027 ${title}. All rights reserved.</small>
+            <a href="mailto:${contactEmail}">${contactEmail}</a>
+        </div>
+    </footer>
 </body></html>`,
         );
     }

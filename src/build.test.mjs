@@ -48,6 +48,10 @@ test("search metadata matches the published pages and visible review", (t) => {
         assert.ok(html.includes(`rel="canonical" href="${home + path}"`));
         assert.doesNotMatch(html, /noindex/i);
         assert.equal(html.match(/<title>(.+?)<\/title>/)[1], titles[path]);
+        const footer = html.match(/<footer id="footer">(.*?)<\/footer>/s)[1];
+        assert.match(footer, /© 2027 Emily Reviews Donuts/);
+        assert.ok(footer.includes('href="mailto:emily@emilyreviewsdonuts.com"'));
+        assert.doesNotMatch(footer, /<nav|<img|How scoring works/);
     }
     const schema = (html) => JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
     assert.equal(schema(read("index.html")).url, home);
